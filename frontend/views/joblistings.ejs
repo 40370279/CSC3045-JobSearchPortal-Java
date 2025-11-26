@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Listings</title>
+    <link rel="stylesheet" href="/mystyle.css">
+    <script>
+        function getMinHoursParameter(hoursValue) {
+            switch (hoursValue) {
+                case "Less than 15 hours":
+                    return 0;
+                case "15-25 hours":
+                    return 15;
+                case "More than 25 hours":
+                    return 25;
+            }
+        }
+        function getMaxHoursParameter(hoursValue) {
+            switch (hoursValue) {
+                case "Less than 15 hours":
+                    return 15;
+                case "15-25 hours":
+                    return 25;
+                case "More than 25 hours":
+                    return 100;
+            }
+        }
+        function applyFilters() {
+            const apiUrl = "http://127.0.0.1:8080/api/v0";
+            const hours = document.getElementById("hours").value;
+            const type = document.getElementById("type-of-work").value;
+            const workMode = document.getElementById("ways-of-working").value;
+            const qualifications = document.getElementById("qualifications").value;
+
+            const filterData = {
+                minHours: getMinHoursParameter(hours),
+                maxHours: getMaxHoursParameter(hours),
+                type: type,
+                workMode: workMode,
+                qualifications: qualifications
+            };
+
+            fetch(`${apiUrl}/job/filtered?minHours=${filterData.minHours}&maxHours=${filterData.maxHours}&type=${filterData.type}&workModel=${filterData.workMode}&minAwards=${filterData.qualifications}`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log(data);
+                    displayJobListings(data);
+                });
+        }
+
+        function displayJobListings(jobListings) {
+            const apiUrl = "http://127.0.0.1:8080/api/v0";
+            console.log(jobListings)
+            const jobContainer = document.getElementById("job-listings-container");
+            jobContainer.innerHTML = "";  // Clear previous job listings
+
+            if (jobListings.length === 0) {
+                jobContainer.innerHTML = "<p>No jobs match your filters.</p>";
+            } else {
+                jobListings.forEach(job => {
+
+                    fetch(`${apiUrl}/employer/${job.employer_id}`, {
+                        method: "GET",
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log(data.name);
+                            var employerName = data.name;
+                            console.log(employerName);
+
+                            const jobElement = document.createElement("div");
+                            jobElement.classList.add("job-listing");
+                            jobElement.innerHTML = `
+                        <h3>Job Title: ${job.title}</h3>
+                        <p>Employer: ${employerName}</p>
+                        <p>Job description: ${job.description}</p>
+                        <p>Type of work: ${job.type}</p>
+                        <p>Ways of working: ${job.work_model}</p>
+                        <p>Experience needed: ${job.experience_needed}</p>
+                        <p>Contact name: ${job.contact_name}</p>
+                        <p>Contact number: ${job.contact_number}</p>
+                        <p>Contact email: ${job.contact_email}</p>
+                        <div class="buttons">
+                            <a href="#" class="apply-button">Apply here</a>
+                            <a href="#" class="learn-more-button">Learn more</a>
+                        </div>
+                    `;
+                            jobContainer.appendChild(jobElement);
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                });
+            }
+        }
+    </script>
+</head>
+
+<body class="home">
+    <header>
+        <img class="home-page-logo" src="logo.png" alt="Job Search Logo">
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/joblistings">Job Listings</a></li>
+            <li><a href="/training">Training Programs</a></li>
+            <li><a href="/skilldevelopment">Skill Development</a></li>
+            <li><a href="/login">Login</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <section class="job-listings-header">
+            <h1>Job Opportunities</h1>
+            <p>Explore job opportunities that match your skills, schedule, and goals.</p>
+        </section>
+
+        <!-- Filters Section -->
+        <div class="filters-section">
+            <h2>Filters</h2>
+            <label for="hours">Hours per week</label>
+            <select id="hours">
+                <option>Less than 15 hours</option>
+                <option>15-25 hours</option>
+                <option>More than 25 hours</option>
+            </select>
+
+            <label for="type-of-work">Type of Work</label>
+            <select id="type-of-work">
+                <option value="part_time">Part-Time</option>
+                <option value="full_time">Full-Time</option>
+            </select>
+
+            <label for="ways-of-working">Ways of Working</label>
+            <select id="ways-of-working">
+                <option value="hybrid">Hybrid</option>
+                <option value="remote">Remote</option>
+                <option value="on_site">In-Person</option>
+            </select>
+
+            <label for="qualifications">Qualifications</label>
+            <select id="qualifications">
+                <option value="none">None</option>
+                <option value="gcse_or_lvl_1">GCSEs, Level one vocational or lower</option>
+                <option value="a_level_or_lvl_3">A-levels or Level 3 BTEC</option>
+                <option value="bachelors_or_lvl_5">Bachelor’s degree or Level 5</option>
+                <option value="masters_or_chartered">Master’s degree or Chartered status</option>
+            </select>
+
+            <button type="button" onclick="applyFilters()">Apply Filters</button>
+        </div>
+
+        <!-- Dynamically generated job listings will appear here -->
+        <div id="job-listings-container" class="job-listings-container">
+            <% jobListings.forEach(job=> { %>
+                <div class="job-listing">
+                    <h3>Job Title: <%= job.title %>
+                    </h3>
+                    <p>Employer: <%= job.companyName %>
+                    </p>
+                    <p>Hours per week: <%= job.hours %>
+                    </p>
+                    <p>Type of work: <%= job.type %>
+                    </p>
+                    <p>Ways of working: <%= job.workMode %>
+                    </p>
+                    <p>Qualifications: <%= job.qualifications %>
+                    </p>
+                    <div class="buttons">
+                        <a href="#" class="apply-button">Apply here</a>
+                        <a href="#" class="learn-more-button">Learn more</a>
+                    </div>
+                </div>
+                <% }) %>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Job Search Platform</p>
+        <p>
+            <a href="/privacy-policy">Privacy Policy</a> |
+            <a href="/terms-of-service">Terms of Service</a>
+        </p>
+    </footer>
+</body>
+
+</html>

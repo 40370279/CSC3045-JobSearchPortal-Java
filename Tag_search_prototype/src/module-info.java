@@ -1,0 +1,2 @@
+module Tag_Prototype {
+}
